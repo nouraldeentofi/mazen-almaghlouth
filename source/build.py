@@ -13,8 +13,35 @@ SRC = os.path.dirname(os.path.abspath(__file__))
 LINKEDIN = 'https://www.linkedin.com/in/mazen-almaghlouth-a7066a2b/'
 LANG = 'ar'
 
+# Arabic page = Arabic only: Latin names get their Arabic form here.
+AR_NAMES = [('تحالف ANM', 'تحالف إيه إن إم'), ('ماجستير إدارة الأعمال (MBA)', 'ماجستير إدارة الأعمال'), (' (MILE)', ''),
+            ('Innesskirk Global', 'إينيسكيرك جلوبال'), ('Webuild وLarsen & Toubro ونسما وشركاه', 'ويبيلد ولارسن آند توبرو ونسما وشركاه'),
+            ('نظام BPCS', 'نظام بي بي سي إس'), ('مشروع Y2K', 'مشروع الاستعداد لعام 2000')]
+
 def T(ar, en):
-    return ar if LANG == 'ar' else en
+    if LANG != 'ar':
+        return en
+    for a, c in AR_NAMES:
+        ar = ar.replace(a, c)
+    return ar
+
+JOURNEYS = [  # line colour, (figure), (figure label), (years), (title), (boarding), (on the way), (arrival)
+    ('infra', ('الخط 3', 'Line 3'), ('مترو الرياض', 'Riyadh Metro'), ('2021 – الآن', '2021 – now'),
+     ('الموارد البشرية لتحالف الخط 3', 'HR for the Line 3 consortium'),
+     ('تحالف من ثلاث شركات عالمية ومحلية على أحد أكبر مشاريع النقل في العاصمة.', 'A consortium of three international and Saudi partners on one of the capital’s largest transport projects.'),
+     ('يقود الموارد البشرية للتحالف منذ ديسمبر 2021.', 'Has led human resources for the consortium since December 2021.'),
+     ('تقدير اللجنة الوطنية للجان العمالية على خدمته في المشروع ونجاح تشغيل أحد أهم المعالم الوطنية.', 'Recognition from the National Committee for Labour Committees for his service on the project and the successful operation of a national landmark.')),
+    ('oil', ('6 سنوات', '6 years'), ('في بتروفاك', 'at Petrofac'), ('2013 – 2019', '2013 – 2019'),
+     ('توظيف عادل ورواتب واضحة', 'Fair hiring and a clear pay scale'),
+     ('مدير الموارد البشرية والإدارة في شركة نفط وغاز بالخبر.', 'HR & Administration Manager at an oil and gas company in Al Khobar.'),
+     ('وسّع مصادر المرشحين، وثبّت معايير الفرز، وبنى أسئلة مقابلات مرتبطة بالوظيفة، وطبّق سلم الرواتب.', 'Widened the candidate pools, set consistent screening, built job-related interview questions, and put the salary scale in place.'),
+     ('خطط تعاقب وظيفي مع إدارة التدريب، والتزام بالسياسات الإدارية، وسجلات موظفين سرية ومنظمة.', 'Succession plans with the training department, compliance with administrative policy, and confidential, orderly staff records.')),
+    ('ind', ('1999', '1999'), ('في أسمنت السعودية', 'at Saudi Cement'), ('1993 – 2005', '1993 – 2005'),
+     ('من الورق إلى النظام', 'From paper to a system'),
+     ('مشتريات وتوريد محلي يحتاجان إلى الحوسبة قبل عام 2000.', 'Local procurement and supply that needed computerising before the year 2000.'),
+     ('نسّق فريق تطبيق نظام BPCS لحوسبة المخزون والمشتريات، وكان مستخدمًا رئيسيًا لنظام صيانة المصانع ضمن مشروع Y2K.', 'Coordinated the BPCS rollout for inventory and purchasing, and was key user for plant maintenance in the Y2K project.'),
+     ('مخزون ومشتريات محوسبة، وموردون رئيسيون جدد بينهم زاهد للتراكتورات ومجموعة العليان.', 'Computerised inventory and purchasing, and new major suppliers including Zahid Tractors and the Olayan Group.')),
+]
 
 SECTORS = {'ind': ('صناعة', 'Industry'), 'auto': ('سيارات', 'Automotive'), 'health': ('صحة', 'Healthcare'), 'oil': ('نفط وغاز', 'Oil & gas'), 'infra': ('بنية تحتية', 'Infrastructure')}
 
@@ -117,10 +144,10 @@ def chrome_top(cur):
     here = dict(PAGES)[cur]
     return f'''<header class="sign" data-header>
   <div class="sign-in">
-    <a class="sign-id" href="{rel(cur, '')}"><span class="badge" aria-hidden="true">3</span><span class="sign-name">{T('مازن المغلوث', 'Mazen AlMaghlouth')}<small>{T('Mazen AlMaghlouth', 'مازن المغلوث')}</small></span></a>
+    <a class="sign-id" href="{rel(cur, '')}"><span class="badge" aria-hidden="true">3</span><span class="sign-name">{T('مازن المغلوث', 'Mazen AlMaghlouth')}<small>{T('الموارد البشرية · الرياض', 'Human resources · Riyadh')}</small></span></a>
     <nav class="sign-nav" aria-label="{T('صفحات الموقع', 'Site pages')}">{links}</nav>
     <p class="here"><span>{T('المحطة', 'Station')}</span> <b>{esc(T(*here))}</b></p>
-    <a class="lang" href="{other_href}" data-lang-switch="{other}" lang="{other}" hreflang="{other}">{'English' if LANG=='ar' else 'العربية'}</a>
+    <a class="lang" href="{other_href}" data-lang-switch="{other}" lang="{other}" hreflang="{other}">{icon('globe','ico',18)} {T('الإنجليزية', 'Arabic')}</a>
   </div>
 </header>'''
 
@@ -131,8 +158,8 @@ def chrome_bottom(cur):
     return f'''<footer class="foot">
   <div class="wrap foot-in">
     <p class="f-id"><span class="badge sm" aria-hidden="true">3</span><strong>{T('مازن المغلوث', 'Mazen AlMaghlouth')}</strong> · {T('الرياض', 'Riyadh')}</p>
-    <a class="f-link" href="{LINKEDIN}" target="_blank" rel="noopener">{icon('linkedin','ico',20)} LinkedIn</a>
-    <p class="credit">{T('تصميم وتطوير', 'Design & development')} <a href="{MAKER}" target="_blank" rel="noopener">{T('نور الدين طفي', 'Nour Aldeen Tofi')}</a> · <a href="{MAKER}" target="_blank" rel="noopener" lang="{other}">{T('Nour Aldeen Tofi', 'نور الدين طفي')}</a></p>
+    <a class="f-link" href="{rel(cur, 'contact/')}">{icon('mail','ico',20)} {T('تواصل', 'Contact')}</a>
+    <p class="credit">{T('تصميم وتطوير:', 'Design & development:')} <a href="{MAKER}" target="_blank" rel="noopener">{T('نور الدين طفي', 'Nour Aldeen Tofi')}</a></p>
   </div>
 </footer>
 <nav class="line-nav" aria-label="{T('صفحات الموقع', 'Site pages')}" style="--at:{idx}"><span class="track" aria-hidden="true"></span><span class="train" aria-hidden="true">{train_front()}</span>{stops}</nav>
@@ -172,7 +199,11 @@ def certs_html():
       <p><b>{T('شهادة التفكير والتخطيط الاستراتيجي', 'Certificate in Strategic Thinking and Planning')}</b> · {T('Innesskirk Global، الإمارات · 2013', 'Innesskirk Global, UAE · 2013')}</p>
     </div>'''
 
-def ticket_html(reveal=False):
+def ticket_html(reveal=False, here=False):
+    if here:
+        go = f'<a class="btn or" href="{LINKEDIN}" target="_blank" rel="noopener">{icon("linkedin","ico",20)} {T("راسله عبر لينكدإن", "Message him on LinkedIn")}</a>'
+    else:
+        go = f'<a class="btn or" href="contact/">{T("إلى شباك التواصل", "To the contact desk")} {icon("arrow","ico arr",20)}</a>'
     attr = 'data-reveal' if reveal else 'data-in style="--d:300ms"'
     bars = ''.join(f'<i style="--w:{w}px"></i>' for w in [2,1,3,1,1,2,3,1,2,1,1,3,2,1,2,3,1,1,2,1,3,1,2,2,1,3,1,2])
     return f'''<article class="ticket" {attr}>
@@ -188,9 +219,9 @@ def ticket_html(reveal=False):
       </div>
       <div class="tk-stub">
         <p>{T('للموارد البشرية والتطوير المؤسسي والإدارة', 'For HR, organisational development and administration')}</p>
-        <a class="btn or" href="{LINKEDIN}" target="_blank" rel="noopener">{icon('linkedin','ico',20)} {T('راسله على لينكدإن', 'Message on LinkedIn')}</a>
-        <a class="btn ln" data-cfg="email" href="#" hidden>{icon('mail','ico',20)} <span data-val>Email</span></a>
+        <a class="btn ln" data-cfg="email" href="#" hidden>{icon('mail','ico',20)} <span data-val>{T('البريد', 'Email')}</span></a>
         <a class="btn ln" data-cfg="whatsapp" data-msg="{esc(T('السلام عليكم أستاذ مازن، زرت موقعك وأود التواصل معك.', 'Hello Mazen, I visited your website and would like to connect.'))}" href="#" hidden>{icon('whatsapp','ico',20)} {T('واتساب', 'WhatsApp')}</a>
+        {go}
       </div>
     </article>'''
 
@@ -199,6 +230,18 @@ def faq_html():
 
 def sec_title(kick, title, sub=''):
     return f'<div class="sec-head" data-reveal><p class="kick"><span class="badge sm" aria-hidden="true">3</span> {kick}</p><h2>{title}</h2>{f"<p class=sub>{sub}</p>" if sub else ""}</div>'
+
+def journeys_html():
+    out = ''
+    for k, (ln, fig, fl, yy, h, a, w, z) in enumerate(JOURNEYS):
+        out += f'''<article class="jr s-{ln}" data-reveal style="--d:{k*90}ms">
+      <div class="jr-head"><div class="jr-fig"><b>{esc(T(*fig))}</b><span>{esc(T(*fl))}</span></div><div><p class="yr">{esc(T(*yy))}</p><h3>{esc(T(*h))}</h3></div></div>
+      <ol class="jr-line">
+        <li><span class="jr-dot" aria-hidden="true"></span><p class="jr-l">{T('الانطلاق', 'Boarding')}</p><p>{esc(T(*a))}</p></li>
+        <li><span class="jr-dot" aria-hidden="true"></span><p class="jr-l">{T('في الطريق', 'On the way')}</p><p>{esc(T(*w))}</p></li>
+        <li><span class="jr-dot end" aria-hidden="true"></span><p class="jr-l">{T('الوصول', 'Arrival')}</p><p>{esc(T(*z))}</p></li>
+      </ol></article>'''
+    return f'<div class="jrs">{out}</div>'
 
 def page_home():
     cur = ''
@@ -273,6 +316,10 @@ def page_home():
   <div class="wrap more-row"><a class="btn ln" href="{rel(cur,'career/')}">{T('المسيرة كاملة بالتفاصيل', 'The full career, in detail')} {icon('arrow','ico arr',20)}</a></div>
 </section>
 
+<section class="hsec journeys" id="journeys">
+  <div class="wrap">{sec_title(T('رحلات مختارة', 'Selected journeys'), T('ثلاث رحلات من الانطلاق إلى الوصول', 'Three journeys, from boarding to arrival'), T('ماذا وجد في كل محطة، وماذا فعل، وأين وصل.', 'What he found at each station, what he did, and where it arrived.'))}{journeys_html()}</div>
+</section>
+
 <section class="hsec impact">
   <div class="wrap impact-in">
     <figure class="medal" data-reveal aria-hidden="true"><span class="medal-ribbon"></span><span class="medal-disc">{icon('award','ico',44)}</span></figure>
@@ -314,7 +361,7 @@ def page_career():
     <p class="stn-meta"><span class="yr">{esc(T(*yy))}</span><span class="sec-tag">{esc(T(*SECTORS[sec]))}</span></p>
     <h2>{esc(T(*role))}</h2>
     {f'<p class="stn-org">{esc(org_t)}{(" · " + esc(place_t)) if place_t else ""}</p>' if org_t else ''}
-    <ul>{''.join(f'<li>{esc(x)}</li>' for x in (pts[0] if LANG=='ar' else pts[1]))}</ul>
+    <ul>{''.join(f'<li>{esc(x)}</li>' for x in [T(a, e) for a, e in zip(pts[0], pts[1])])}</ul>
   </div>
 </li>'''
     legend = ''.join(f'<li class="sec-chip s-{k}"><span class="sw" aria-hidden="true"></span>{esc(T(*v))}</li>' for k, v in SECTORS.items())
@@ -360,7 +407,7 @@ def page_contact():
     <p class="kick" data-in style="--d:80ms"><span class="badge sm" aria-hidden="true">3</span> {T('شباك التذاكر', 'Ticket office')}</p>
     <h1 data-in style="--d:180ms">{T('تذكرة واحدة تكفي', 'One ticket is enough')}</h1>
   </section>
-  <section class="wrap">{ticket_html()}</section>
+  <section class="wrap">{ticket_html(here=True)}</section>
   <section class="wrap narrow faqs"><h2 data-reveal>{T('أسئلة سريعة', 'Quick answers')}</h2><div data-reveal>{faq_html()}</div></section>
 </main>''' + chrome_bottom(cur)
 
