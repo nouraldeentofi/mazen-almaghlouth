@@ -87,7 +87,7 @@ def head(cur, title, desc):
          'knowsAbout': ['Human resources', 'Organisational development', 'Talent acquisition', 'Succession planning', 'Performance management', 'Employee engagement', 'HR policy and compliance', 'Change management', 'Procurement', 'Administration', 'الموارد البشرية', 'التطوير المؤسسي', 'التعاقب الوظيفي', 'إدارة الأداء'],
          'knowsLanguage': ['ar', 'en'], 'sameAs': [LINKEDIN]},
         {'@type': 'WebSite', 'url': BASE, 'name': 'Mazen AlMaghlouth', 'inLanguage': ['ar', 'en']}]}
-    if cur == 'contact/':
+    if cur in ('contact/', ''):
         ld['@graph'].append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq()]})
     return f'''<!doctype html>
 <html lang="{LANG}" dir="{'rtl' if LANG=='ar' else 'ltr'}">
@@ -135,11 +135,70 @@ def chrome_bottom(cur):
     <p class="credit">{T('تصميم وتطوير', 'Design & development')} <a href="{MAKER}" target="_blank" rel="noopener">{T('نور الدين طفي', 'Nour Aldeen Tofi')}</a> · <a href="{MAKER}" target="_blank" rel="noopener" lang="{other}">{T('Nour Aldeen Tofi', 'نور الدين طفي')}</a></p>
   </div>
 </footer>
-<nav class="line-nav" aria-label="{T('صفحات الموقع', 'Site pages')}" style="--at:{idx}"><span class="track" aria-hidden="true"></span><span class="train" aria-hidden="true"></span>{stops}</nav>
+<nav class="line-nav" aria-label="{T('صفحات الموقع', 'Site pages')}" style="--at:{idx}"><span class="track" aria-hidden="true"></span><span class="train" aria-hidden="true">{train_front()}</span>{stops}</nav>
 <script>window.CONFIG={{whatsapp:"",email:"",phone:"",linkedin:"{LINKEDIN}",BASE_URL:"{BASE}",MAKER:"{MAKER}"}};</script>
 <script src="{'../' * (cur.count('/') + (1 if LANG=='en' else 0))}assets/site.js" defer></script>
 </body>
 </html>'''
+
+# ---------------- shared components ----------------
+def train_side():
+    return '''<svg class="tr-side" viewBox="0 0 72 24" aria-hidden="true"><defs><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd6dc"/></linearGradient></defs><path d="M3 6c0-2 1.5-3.5 3.5-3.5H52c6 0 11 3 15.5 9.5l1.5 2.2c.8 1.2 0 2.8-1.5 2.8H6.5C4.5 17 3 15.5 3 13.5z" fill="url(#tb)" stroke="#9aa6b0" stroke-width=".8"/><path d="M3 12.5h64.5" stroke="#e0762f" stroke-width="2.4"/><g fill="#22303b"><rect x="8" y="5" width="8" height="5" rx="1.2"/><rect x="19" y="5" width="8" height="5" rx="1.2"/><rect x="30" y="5" width="8" height="5" rx="1.2"/><rect x="41" y="5" width="8" height="5" rx="1.2"/><path d="M53 5h2.5c3.5 0 6.6 2 8.8 5H53z"/></g><g fill="#fff" opacity=".35"><rect x="9" y="5.6" width="3" height="1.2" rx=".6"/><rect x="20" y="5.6" width="3" height="1.2" rx=".6"/><rect x="31" y="5.6" width="3" height="1.2" rx=".6"/><rect x="42" y="5.6" width="3" height="1.2" rx=".6"/></g><g fill="#2a3540"><rect x="9" y="17" width="12" height="3" rx="1.5"/><rect x="47" y="17" width="12" height="3" rx="1.5"/></g><circle cx="66.5" cy="14.2" r="1.1" fill="#fff6d8"/></svg>'''
+
+def train_front():
+    return '''<svg class="tr-front" viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="tf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9d1d8"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#c3ccd3"/></linearGradient><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5466"/><stop offset=".55" stop-color="#172431"/><stop offset="1" stop-color="#0f1820"/></linearGradient></defs><path d="M6 8c0-4 3-6.5 7-6.5h14c4 0 7 2.5 7 6.5v28c0 2.5-2 4.5-4.5 4.5h-19C8 40.5 6 38.5 6 36z" fill="url(#tf)" stroke="#8e9aa4" stroke-width=".8"/><path d="M9.5 9.5c0-2.5 2-4 4.5-4h12c2.5 0 4.5 1.5 4.5 4v12h-21z" fill="url(#tg)"/><path d="M11.5 7.5l6 0-6 9z" fill="#fff" opacity=".18"/><rect x="6" y="25" width="28" height="3.4" fill="#e0762f"/><circle cx="11" cy="33" r="2" fill="#fff8e0"/><circle cx="29" cy="33" r="2" fill="#fff8e0"/><rect x="16" y="31.5" width="8" height="3" rx="1" fill="#22303b"/><rect x="13" y="40.5" width="14" height="4" rx="1.5" fill="#2a3540"/></svg>'''
+
+def board_html(full=True):
+    items = AREAS if full else AREAS
+    rows = ''.join(f'<li class="row" style="--i:{k}"><span class="plat" dir="ltr">{k+1:02d}</span><span class="dest"><span class="flap">{esc(T(*a))}</span></span><span class="stat" aria-hidden="true">{T("في الخدمة", "In service")}</span></li>' for k, a in enumerate(items))
+    return f'''<div class="board" data-reveal data-live>
+      <div class="board-top" aria-hidden="true"><span class="bt-l"><span class="badge sm">3</span> {T('الرحلات', 'Departures')}</span><span class="clock" dir="ltr">--:--</span></div>
+      <div class="board-head" aria-hidden="true"><span>{T('الرصيف', 'Platform')}</span><span>{T('الوجهة', 'Destination')}</span><span>{T('الحالة', 'Status')}</span></div>
+      <ol class="rows">{rows}</ol>
+    </div>'''
+
+def how_html():
+    return f'''<div class="how-grid">
+      <article class="how-card" data-reveal>{icon('compass','ico big',30)}<h3>{T('الناس في خدمة الهدف', 'People strategy that serves the goal')}</h3><p>{T('يربط استراتيجيات الموارد البشرية بأهداف المؤسسة، ويطوّر العمليات الإدارية لتخدمها.', 'He aligns people strategies with the organisation’s objectives and shapes administrative operations to serve them.')}</p></article>
+      <article class="how-card" data-reveal style="--d:100ms">{icon('growth','ico big',30)}<h3>{T('ثقافة أداء عالٍ', 'High-performance culture')}</h3><p>{T('بناء فرق متنوعة، وإدارة أداء واضحة، وتطوير للقيادات القادمة.', 'Diverse teams, clear performance management and development for the next leaders.')}</p></article>
+      <article class="how-card" data-reveal style="--d:200ms">{icon('people','ico big',30)}<h3>{T('علاقات قوية مع أصحاب المصلحة', 'Strong stakeholder relationships')}</h3><p>{T('شريك للإدارة التنفيذية والفرق في البيئات المتغيرة والمليئة بالتحديات.', 'A partner to leadership and teams in changing, demanding environments.')}</p></article>
+    </div>'''
+
+def certs_html():
+    return f'''<div class="certs" data-reveal>
+      <p><b>{T('ماجستير إدارة الأعمال (MBA)', 'MBA')}</b> · {T('الجامعة الأمريكية في لندن · 2001', 'American University in London · 2001')}</p>
+      <p><b>{T('الإدارة وعلم الاجتماع', 'Administration & Sociology')}</b> · {T('جامعة الملك فيصل، الأحساء', 'King Faisal University, Al-Ahsa')}</p>
+      <p><b>{T('شهادة تطوير وتنفيذ الاستراتيجية', 'Strategy Development and Execution Certification')}</b> · {T('معهد المدينة المنورة للقيادة والريادة (MILE) · 2015', 'Madinah Institute for Leadership & Entrepreneurship (MILE) · 2015')}</p>
+      <p><b>{T('شهادة التفكير والتخطيط الاستراتيجي', 'Certificate in Strategic Thinking and Planning')}</b> · {T('Innesskirk Global، الإمارات · 2013', 'Innesskirk Global, UAE · 2013')}</p>
+    </div>'''
+
+def ticket_html(reveal=False):
+    attr = 'data-reveal' if reveal else 'data-in style="--d:300ms"'
+    bars = ''.join(f'<i style="--w:{w}px"></i>' for w in [2,1,3,1,1,2,3,1,2,1,1,3,2,1,2,3,1,1,2,1,3,1,2,2,1,3,1,2])
+    return f'''<article class="ticket" {attr}>
+      <div class="tk-main">
+        <p class="tk-k">{T('تذكرة ذهاب', 'One-way ticket')}</p>
+        <div class="tk-route">
+          <div><span class="tk-l">{T('من', 'From')}</span><b>{T('سؤالك', 'Your question')}</b></div>
+          <span class="tk-arrow" aria-hidden="true">{icon('arrow','ico arr',26)}</span>
+          <div><span class="tk-l">{T('إلى', 'To')}</span><b>{T('مكالمة مع مازن', 'A call with Mazen')}</b></div>
+        </div>
+        <div class="tk-meta"><span><span class="tk-l">{T('الخط', 'Line')}</span><b class="badge sm">3</b></span><span><span class="tk-l">{T('المحطة', 'Station')}</span><b>{T('الرياض', 'Riyadh')}</b></span><span><span class="tk-l">{T('الدرجة', 'Class')}</span><b>{T('تنفيذية', 'Executive')}</b></span></div>
+        <div class="tk-bar" aria-hidden="true">{bars}</div>
+      </div>
+      <div class="tk-stub">
+        <p>{T('للموارد البشرية والتطوير المؤسسي والإدارة', 'For HR, organisational development and administration')}</p>
+        <a class="btn or" href="{LINKEDIN}" target="_blank" rel="noopener">{icon('linkedin','ico',20)} {T('راسله على لينكدإن', 'Message on LinkedIn')}</a>
+        <a class="btn ln" data-cfg="email" href="#" hidden>{icon('mail','ico',20)} <span data-val>Email</span></a>
+        <a class="btn ln" data-cfg="whatsapp" data-msg="{esc(T('السلام عليكم أستاذ مازن، زرت موقعك وأود التواصل معك.', 'Hello Mazen, I visited your website and would like to connect.'))}" href="#" hidden>{icon('whatsapp','ico',20)} {T('واتساب', 'WhatsApp')}</a>
+      </div>
+    </article>'''
+
+def faq_html():
+    return ''.join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq())
+
+def sec_title(kick, title, sub=''):
+    return f'<div class="sec-head" data-reveal><p class="kick"><span class="badge sm" aria-hidden="true">3</span> {kick}</p><h2>{title}</h2>{f"<p class=sub>{sub}</p>" if sub else ""}</div>'
 
 def page_home():
     cur = ''
@@ -147,9 +206,9 @@ def page_home():
     title = T('مازن المغلوث · مدير الموارد البشرية · مترو الرياض الخط 3', 'Mazen AlMaghlouth · Human Resources Director · Riyadh Metro Line 3')
     desc = T('مازن المغلوث، مدير الموارد البشرية في تحالف ANM لمشروع مترو الرياض الخط 3، بخبرة 33 عامًا في الموارد البشرية والإدارة عبر الصناعة والسيارات والصحة والنفط والغاز والبنية التحتية.',
              'Mazen AlMaghlouth, Human Resources Director at the ANM Consortium for Riyadh Metro Line 3, with 33 years in HR and administration across industry, automotive, healthcare, oil & gas and infrastructure.')
-    mini = ''.join(f'<span class="ms s-{s[1]}" style="--p:{k/(len(STATIONS)-1):.4f}" title="{esc(T(*s[3]) or T(*s[2]))}"></span>' for k, s in enumerate(STATIONS))
+    mini = ''.join(f'<span class="ms s-{s[1]}" style="--p:{k/(len(STATIONS)-1):.4f}"></span>' for k, s in enumerate(STATIONS))
     secs = ''.join(f'<li class="sec-chip s-{k}"><span class="sw" aria-hidden="true"></span>{esc(T(*v))}</li>' for k, v in SECTORS.items())
-    areas = ''.join(f'<li>{esc(T(*a))}</li>' for a in AREAS[:4])
+    strip = ''.join(f'''<li class="sst s-{s[1]}" data-reveal style="--d:{(k%4)*80}ms"><span class="sst-pin" aria-hidden="true"></span><p class="yr">{esc(T(*s[0]))}</p><h3>{esc(T(*s[3]) or T(*s[2]))}</h3><p class="sst-role">{esc(T(*s[2])) if T(*s[3]) else esc(T(*SECTORS[s[1]]))}</p><span class="sec-tag">{esc(T(*SECTORS[s[1]]))}</span></li>''' for k, s in enumerate(STATIONS))
     return head(cur, title, desc) + chrome_top(cur) + f'''
 <main id="main">
 <section class="hero">
@@ -160,18 +219,22 @@ def page_home():
       <p class="role" data-in style="--d:320ms">{T('مدير الموارد البشرية · تحالف ANM', 'Human Resources Director · ANM Consortium')}</p>
       <p class="sub" data-in style="--d:420ms">{T('33 عامًا في الموارد البشرية والإدارة، من مصانع الأسمنت في الدمام إلى أكبر مشروع نقل في العاصمة.', '33 years in HR and administration, from a cement plant in Dammam to the capital’s largest transport project.')}</p>
       <div class="cta" data-in style="--d:520ms">
-        <a class="btn or" href="{rel(cur,'career/')}">{T('اركب الخط من البداية', 'Ride the line from the start')} {icon('arrow','ico arr',20)}</a>
-        <a class="btn ln" href="{rel(cur,'contact/')}">{T('احجز مكالمة', 'Book a call')}</a>
+        <a class="btn or" href="#line">{T('اركب الخط من البداية', 'Ride the line from the start')} {icon('arrow','ico arr',20)}</a>
+        <a class="btn ln" href="#ticket">{T('احجز مكالمة', 'Book a call')}</a>
       </div>
     </div>
     <figure class="doors" data-in style="--d:160ms">
       <div class="door-frame">
-        <img src="{pre}assets/mazen-480.webp" srcset="{pre}assets/mazen-480.webp 480w, {pre}assets/mazen-900.webp 614w" sizes="(max-width:700px) 66vw, 360px" width="480" height="672" alt="{T('صورة مازن المغلوث بالمشلح', 'Mazen AlMaghlouth in a bisht')}" fetchpriority="high">
-        <span class="door d1" aria-hidden="true"></span><span class="door d2" aria-hidden="true"></span>
+        <span class="door-lamp" aria-hidden="true"></span>
+        <div class="door-bay">
+          <img src="{pre}assets/mazen-480.webp" srcset="{pre}assets/mazen-480.webp 480w, {pre}assets/mazen-900.webp 614w" sizes="(max-width:700px) 66vw, 380px" width="480" height="672" alt="{T('صورة مازن المغلوث بالمشلح', 'Mazen AlMaghlouth in a bisht')}" fetchpriority="high">
+          <span class="door d1" aria-hidden="true"></span><span class="door d2" aria-hidden="true"></span>
+        </div>
       </div>
       <figcaption class="next-stop"><span class="ns-l">{T('المحطة التالية', 'Next station')}</span><b>{T('بيئة عمل أقوى', 'A stronger workplace')}</b></figcaption>
     </figure>
   </div>
+  <div class="platform" aria-hidden="true"><span class="pf-edge"></span></div>
 </section>
 
 <section class="bento wrap" aria-label="{T('لمحة', 'At a glance')}">
@@ -183,7 +246,7 @@ def page_home():
   <a class="tile t-line" href="{rel(cur,'career/')}" data-reveal style="--d:80ms" data-live>
     <p class="t-k">{T('الخط كاملًا', 'The full line')}</p>
     <h2>{T('من أسمنت السعودية 1993 إلى مترو الرياض 2021', 'From Saudi Cement in 1993 to Riyadh Metro in 2021')}</h2>
-    <div class="mini" aria-hidden="true"><span class="mt"></span>{mini}<span class="mtrain"></span></div>
+    <div class="mini" aria-hidden="true"><span class="mt"></span>{mini}<span class="mtrain">{train_side()}</span></div>
     <ul class="sec-chips">{secs}</ul>
     <span class="t-go">{T('شاهد المحطات', 'See the stations')} {icon('arrow','ico arr',18)}</span>
   </a>
@@ -193,7 +256,7 @@ def page_home():
   </figure>
   <a class="tile t-areas" href="{rel(cur,'expertise/')}" data-reveal style="--d:120ms">
     <p class="t-k">{T('الخبرة', 'Expertise')}</p>
-    <ul>{areas}</ul>
+    <ul>{''.join(f'<li>{esc(T(*a))}</li>' for a in AREAS[:4])}</ul>
     <span class="t-go">{T('كل المجالات الثمانية', 'All eight areas')} {icon('arrow','ico arr',18)}</span>
   </a>
   <div class="tile t-edu" data-reveal style="--d:200ms">
@@ -202,6 +265,39 @@ def page_home():
     <p><b>{T('الإدارة وعلم الاجتماع', 'Administration & Sociology')}</b><br>{T('جامعة الملك فيصل، الأحساء', 'King Faisal University, Al-Ahsa')}</p>
   </div>
 </section>
+
+<section class="hsec line-sec" id="line">
+  <div class="wrap">{sec_title(T('خريطة الخط', 'Line map'), T('ثماني محطات في 33 عامًا', 'Eight stations in 33 years'), T('كل محطة قطاع مختلف. اسحب الخط أو افتح المسيرة كاملة.', 'Each station a different sector. Swipe along the line or open the full career.'))}</div>
+  <div class="strip-wrap" data-live><span class="strip-rail" aria-hidden="true"></span><ol class="strip">{strip}</ol></div>
+  <div class="strip-nav"><button type="button" class="prev" aria-label="{T('المحطة السابقة', 'Previous station')}">{icon('arrow','ico',20)}</button><button type="button" class="next" aria-label="{T('المحطة التالية', 'Next station')}">{icon('arrow','ico',20)}</button></div>
+  <div class="wrap more-row"><a class="btn ln" href="{rel(cur,'career/')}">{T('المسيرة كاملة بالتفاصيل', 'The full career, in detail')} {icon('arrow','ico arr',20)}</a></div>
+</section>
+
+<section class="hsec impact">
+  <div class="wrap impact-in">
+    <figure class="medal" data-reveal aria-hidden="true"><span class="medal-ribbon"></span><span class="medal-disc">{icon('award','ico',44)}</span></figure>
+    <div data-reveal style="--d:120ms">
+      <p class="kick"><span class="badge sm" aria-hidden="true">3</span> {T('الأثر', 'Impact')}</p>
+      <h2>{T('تقدير وطني على الخط 3', 'National recognition on Line 3')}</h2>
+      <p class="lead">{T('نال مازن تقدير اللجنة الوطنية للجان العمالية على خدمته في مشروع الخط 3، ونجاح تشغيل أحد أهم المعالم الوطنية.', 'Mazen was recognised by the National Committee for Labour Committees for his service on the Line 3 project and the successful operation of an important national landmark.')}</p>
+      <p>{T('وقبلها شهادات تقدير في المستشفيات: اليوم العالمي للتمريض، وشهر التوعية بسرطان الثدي، والتحكيم في أسبوع المراقبة الدولي.', 'Earlier, certificates of appreciation in hospital work: International Nurses Day, Breast Cancer Awareness Month, and judging at the International Control Week.')}</p>
+    </div>
+  </div>
+</section>
+
+<section class="hsec">
+  <div class="wrap">{sec_title(T('لوحة الرحلات', 'Departures board'), T('ثماني وجهات في الموارد البشرية', 'Eight destinations in HR'))}{board_html()}</div>
+</section>
+
+<section class="hsec how">
+  <div class="wrap">{sec_title(T('طريقته', 'His way'), T('كيف يعمل', 'How he works'))}{how_html()}{certs_html()}</div>
+</section>
+
+<section class="hsec" id="ticket">
+  <div class="wrap">{sec_title(T('شباك التذاكر', 'Ticket office'), T('تذكرة واحدة تكفي', 'One ticket is enough'))}{ticket_html(reveal=True)}</div>
+</section>
+
+<section class="hsec faqs"><div class="wrap narrow"><h2 data-reveal>{T('أسئلة سريعة', 'Quick answers')}</h2><div data-reveal>{faq_html()}</div></div></section>
 </main>''' + chrome_bottom(cur)
 
 def page_career():
@@ -232,7 +328,7 @@ def page_career():
   </section>
   <section class="route wrap" data-live>
     <div class="route-side" aria-hidden="true"><div class="now"><p class="now-k">{T('أنت الآن في', 'You are at')}</p><p class="now-yr">1993</p><p class="now-org">{T('شركة أسمنت السعودية', 'Saudi Cement Company')}</p></div></div>
-    <ol class="stations"><span class="rail" aria-hidden="true"><span class="rail-fill"></span><span class="rtrain"></span></span>{rows}</ol>
+    <ol class="stations"><span class="rail" aria-hidden="true"><span class="rail-fill"></span><span class="rtrain">{train_front()}</span></span>{rows}</ol>
   </section>
   <section class="wrap next-cta" data-reveal><a class="btn or" href="{rel(cur,'expertise/')}">{T('المحطة التالية: الخبرة', 'Next station: expertise')} {icon('arrow','ico arr',20)}</a></section>
 </main>''' + chrome_bottom(cur)
@@ -242,7 +338,6 @@ def page_expertise():
     title = T('الخبرة · مازن المغلوث', 'Expertise · Mazen AlMaghlouth')
     desc = T('مجالات خبرة مازن المغلوث في الموارد البشرية: القيادة الاستراتيجية، والتطوير المؤسسي، والتعاقب الوظيفي، وإدارة الأداء، والسياسات والامتثال، وإدارة التغيير.',
              'Mazen AlMaghlouth’s HR expertise: strategic leadership, organisational development, succession planning, performance management, policy and compliance, and change management.')
-    rows = ''.join(f'<li class="row" style="--i:{k}"><span class="plat" dir="ltr">{k+1:02d}</span><span class="dest">{esc(T(*a))}</span><span class="stat" aria-hidden="true">{T("في الخدمة", "In service")}</span></li>' for k, a in enumerate(AREAS))
     return head(cur, title, desc) + chrome_top(cur) + f'''
 <main id="main" class="page">
   <section class="page-head wrap">
@@ -250,24 +345,8 @@ def page_expertise():
     <h1 data-in style="--d:180ms">{T('ثماني وجهات في الموارد البشرية', 'Eight destinations in HR')}</h1>
     <p class="sub" data-in style="--d:280ms">{T('بعضها في كل يوم عمل، وكلها في مسيرته.', 'Some every working day; all of them across his career.')}</p>
   </section>
-  <section class="wrap">
-    <div class="board" data-reveal data-live>
-      <div class="board-head" aria-hidden="true"><span>{T('الرصيف', 'Platform')}</span><span>{T('الوجهة', 'Destination')}</span><span>{T('الحالة', 'Status')}</span></div>
-      <ol class="rows">{rows}</ol>
-    </div>
-  </section>
-  <section class="wrap how">
-    <h2 data-reveal>{T('كيف يعمل', 'How he works')}</h2>
-    <div class="how-grid">
-      <article class="how-card" data-reveal>{icon('compass','ico big',30)}<h3>{T('الناس في خدمة الهدف', 'People strategy that serves the goal')}</h3><p>{T('يربط استراتيجيات الموارد البشرية بأهداف المؤسسة، ويطوّر العمليات الإدارية لتخدمها.', 'He aligns people strategies with the organisation’s objectives and shapes administrative operations to serve them.')}</p></article>
-      <article class="how-card" data-reveal style="--d:100ms">{icon('growth','ico big',30)}<h3>{T('ثقافة أداء عالٍ', 'High-performance culture')}</h3><p>{T('بناء فرق متنوعة، وإدارة أداء واضحة، وتطوير للقيادات القادمة.', 'Diverse teams, clear performance management and development for the next leaders.')}</p></article>
-      <article class="how-card" data-reveal style="--d:200ms">{icon('people','ico big',30)}<h3>{T('علاقات قوية مع أصحاب المصلحة', 'Strong stakeholder relationships')}</h3><p>{T('شريك للإدارة التنفيذية والفرق في البيئات المتغيرة والمليئة بالتحديات.', 'A partner to leadership and teams in changing, demanding environments.')}</p></article>
-    </div>
-    <div class="certs" data-reveal>
-      <p><b>{T('شهادة تطوير وتنفيذ الاستراتيجية', 'Strategy Development and Execution Certification')}</b> · {T('معهد المدينة المنورة للقيادة والريادة (MILE) · 2015', 'Madinah Institute for Leadership & Entrepreneurship (MILE) · 2015')}</p>
-      <p><b>{T('شهادة التفكير والتخطيط الاستراتيجي', 'Certificate in Strategic Thinking and Planning')}</b> · {T('Innesskirk Global، الإمارات · 2013', 'Innesskirk Global, UAE · 2013')}</p>
-    </div>
-  </section>
+  <section class="wrap">{board_html()}</section>
+  <section class="wrap how"><h2 data-reveal>{T('كيف يعمل', 'How he works')}</h2>{how_html()}{certs_html()}</section>
   <section class="wrap next-cta" data-reveal><a class="btn or" href="{rel(cur,'contact/')}">{T('المحطة الأخيرة: تواصل', 'Last station: contact')} {icon('arrow','ico arr',20)}</a></section>
 </main>''' + chrome_bottom(cur)
 
@@ -275,33 +354,14 @@ def page_contact():
     cur = 'contact/'
     title = T('تواصل · مازن المغلوث', 'Contact · Mazen AlMaghlouth')
     desc = T('تواصل مع مازن المغلوث، مدير الموارد البشرية في تحالف ANM لمشروع مترو الرياض الخط 3.', 'Contact Mazen AlMaghlouth, Human Resources Director at the ANM Consortium for Riyadh Metro Line 3.')
-    faqs = ''.join(f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq())
     return head(cur, title, desc) + chrome_top(cur) + f'''
 <main id="main" class="page">
   <section class="page-head wrap">
     <p class="kick" data-in style="--d:80ms"><span class="badge sm" aria-hidden="true">3</span> {T('شباك التذاكر', 'Ticket office')}</p>
     <h1 data-in style="--d:180ms">{T('تذكرة واحدة تكفي', 'One ticket is enough')}</h1>
   </section>
-  <section class="wrap">
-    <article class="ticket" data-in style="--d:300ms">
-      <div class="tk-main">
-        <p class="tk-k">{T('تذكرة ذهاب', 'One-way ticket')}</p>
-        <div class="tk-route">
-          <div><span class="tk-l">{T('من', 'From')}</span><b>{T('سؤالك', 'Your question')}</b></div>
-          <span class="tk-arrow" aria-hidden="true">{icon('arrow','ico arr',26)}</span>
-          <div><span class="tk-l">{T('إلى', 'To')}</span><b>{T('مكالمة مع مازن', 'A call with Mazen')}</b></div>
-        </div>
-        <div class="tk-meta"><span><span class="tk-l">{T('الخط', 'Line')}</span><b class="badge sm">3</b></span><span><span class="tk-l">{T('المحطة', 'Station')}</span><b>{T('الرياض', 'Riyadh')}</b></span><span><span class="tk-l">{T('الدرجة', 'Class')}</span><b>{T('تنفيذية', 'Executive')}</b></span></div>
-      </div>
-      <div class="tk-stub">
-        <p>{T('للموارد البشرية والتطوير المؤسسي والإدارة', 'For HR, organisational development and administration')}</p>
-        <a class="btn or" href="{LINKEDIN}" target="_blank" rel="noopener">{icon('linkedin','ico',20)} {T('راسله على لينكدإن', 'Message on LinkedIn')}</a>
-        <a class="btn ln" data-cfg="email" href="#" hidden>{icon('mail','ico',20)} <span data-val>Email</span></a>
-        <a class="btn ln" data-cfg="whatsapp" data-msg="{esc(T('السلام عليكم أستاذ مازن، زرت موقعك وأود التواصل معك.', 'Hello Mazen, I visited your website and would like to connect.'))}" href="#" hidden>{icon('whatsapp','ico',20)} {T('واتساب', 'WhatsApp')}</a>
-      </div>
-    </article>
-  </section>
-  <section class="wrap narrow faqs"><h2 data-reveal>{T('أسئلة سريعة', 'Quick answers')}</h2><div data-reveal>{faqs}</div></section>
+  <section class="wrap">{ticket_html()}</section>
+  <section class="wrap narrow faqs"><h2 data-reveal>{T('أسئلة سريعة', 'Quick answers')}</h2><div data-reveal>{faq_html()}</div></section>
 </main>''' + chrome_bottom(cur)
 
 
